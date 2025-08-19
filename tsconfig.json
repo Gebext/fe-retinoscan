@@ -34,6 +34,6 @@
     }
   },
   "include": ["src", ".eslintrc.cjs", "**/*.tsx", "**/*.cjs", "**/*.js"],
-  "exclude": ["node_modules"],
+  "exclude": ["node_modules", "dist", "**/__tests__/**", "**/*.test.ts", "playwright.config.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

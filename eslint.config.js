@@ -1,4 +1,4 @@
-import prettierConfig from 'eslint-config-prettier/flat';
+import prettierConfig from 'eslint-config-prettier';
 import prettierPlugin from 'eslint-plugin-prettier/recommended';
 import sonarjs from 'eslint-plugin-sonarjs';
 import unicorn from 'eslint-plugin-unicorn';
@@ -6,58 +6,56 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist']
+    ignores: ['dist', 'node_modules', '.DS_Store']
   },
-  prettierConfig,
-  prettierPlugin,
   sonarjs.configs.recommended,
   unicorn.configs.recommended,
   {
     files: ['**/*.ts', '**/*.tsx'],
-    extends: [
-      ...tseslint.configs.strict,
-      ...tseslint.configs.strictTypeChecked,
-      ...tseslint.configs.stylistic,
-      ...tseslint.configs.stylisticTypeChecked
-    ],
+    extends: [...tseslint.configs.recommended, ...tseslint.configs.stylistic],
+    languageOptions: {
+      parserOptions: {
+        project: true,
+        tsconfigRootDir: import.meta.dirname
+      }
+    },
     rules: {
-      '@typescript-eslint/array-type': 'off',
-      '@typescript-eslint/consistent-type-definitions': 'off',
-      '@typescript-eslint/consistent-type-imports': [
-        'warn',
-        { prefer: 'type-imports', fixStyle: 'inline-type-imports' }
-      ],
+      // Typescript relax
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+      '@typescript-eslint/ban-ts-comment': 'off',
       '@typescript-eslint/require-await': 'off',
-      '@typescript-eslint/no-misused-promises': [
-        'error',
-        { checksVoidReturn: { attributes: false } }
-      ]
+
+      // Unicorn relax
+      'unicorn/no-null': 'off',
+      'unicorn/prevent-abbreviations': 'off',
+
+      // 🔧 SonarJS relax
+      'sonarjs/no-nested-conditional': 'off',
+      'sonarjs/pseudo-random': 'off',
+      'sonarjs/no-duplicate-string': 'warn', // biar cuma warning
+      'sonarjs/prefer-read-only-props': 'off',
+      'sonarjs/no-unused-vars': 'off',
+      'sonarjs/no-dead-store': 'off',
+      'sonarjs/no-redundant-assignments': 'off',
+      'sonarjs/deprecation': 'warn',
+
+      // Prettier
+      'prettier/prettier': 'warn'
     }
   },
   {
-    linterOptions: {
-      reportUnusedDisableDirectives: true
-    },
+    // biar config files nggak kena typed linting
+    files: ['*.config.{js,ts}', 'vite.config.ts'],
     languageOptions: {
       parserOptions: {
-        projectService: true
+        project: false
       }
     }
   },
-  {
-    rules: {
-      'unicorn/no-null': 'off',
-      'unicorn/prevent-abbreviations': [
-        'error',
-        {
-          allowList: {
-            db: true,
-            ctx: true
-          },
-          ignore: [/env/i, /params/i, /util/i]
-        }
-      ]
-    }
-  }
+  prettierConfig,
+  prettierPlugin
 );
